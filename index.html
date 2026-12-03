@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Lab Studio — 10 Interactive AI Experiments</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">AI</div>
+        <div>
+          <h1>AI Lab Studio</h1>
+          <p>10 Interactive Experiments</p>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input id="exp-search" type="search" placeholder="Filter experiments...">
+      </div>
+
+      <nav id="exp-nav" class="exp-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-all-view" class="btn full">All 10 Lab Reports</button>
+        <button id="btn-print" class="btn primary full">Print / Save PDF</button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="main-content"></main>
+  </div>
+
+  <script src="engines/algorithms.js"></script>
+  <script src="data/experiments.js"></script>
+  <script src="ui/renderers.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
