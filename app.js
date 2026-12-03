@@ -59,7 +59,7 @@
 
       <section class="card">
         <h3>Objective</h3>
-        <p>${exp.objective}</p>
+        <div class="objective-body">${exp.objective}</div>
       </section>
 
       <section class="card">
