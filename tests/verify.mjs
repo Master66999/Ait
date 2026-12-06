@@ -1,112 +1,85 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import '../engines/algorithms.js';
-import '../data/experiments.js';
+import fs from 'node:fs';
+import '../engines/network.js';
+import '../data/practicals-1.js';
+import '../data/practicals-2.js';
 
 const {
-  solveWaterJug,
-  solveMazeSearch,
-  solveEightPuzzle,
-  solveHeuristicPath,
-  solveNQueens,
-  checkTicTacToeWinner,
-  getBestMinimaxMove,
-  evaluatePropositionalLogic,
-  evaluateCertaintyRules,
-  computeBayes,
-  runMedicalExpertSystem,
-  evaluateFuzzyController,
-  EXPERIMENTS,
-} = globalThis.AILab;
+  PRACTICALS,
+  splitEqualSubnets,
+  computeVLSM,
+  simulatePing,
+  buildRoutingTable,
+  createDhcpState,
+  allocateDhcpForClient,
+  releaseDhcpForClient,
+} = globalThis.NetLab;
 
-// Verify all 10 experiments metadata
-assert.equal(EXPERIMENTS.length, 10);
-for (const exp of EXPERIMENTS) {
-  assert.ok(exp.title && exp.objective && exp.theory && exp.code && exp.sampleOutput && exp.conclusion);
-}
+// 1. Verify all 25 practicals are complete and sequentially numbered
+assert.equal(PRACTICALS.length, 25);
+PRACTICALS.forEach((p, idx) => {
+  assert.equal(p.number, idx + 1);
+  assert.ok(p.title && p.objectives && p.apparatus && p.theory && p.procedure);
+  assert.ok(p.outputImage && fs.existsSync(p.outputImage), `Missing output image for Practical ${p.number}`);
+  assert.ok(Array.isArray(p.addressingTable) && p.addressingTable.length > 0);
+  assert.ok(p.topology && Array.isArray(p.topology.nodes) && Array.isArray(p.topology.links));
+  assert.ok(p.iosConfig && p.verificationOutput && p.conclusion);
 
-// 1. Water Jug
-const wj = solveWaterJug(4, 3, 2, 'bfs');
-assert.equal(wj.found, true);
-assert.equal(wj.path.length - 1, 4);
+  // Verify end-to-end ping between first and last host on every topology
+  const hosts = p.topology.nodes.filter((n) => n.type === 'pc' || n.type === 'server');
+  if (hosts.length >= 2) {
+    const pingRes = simulatePing(p.topology, hosts[0].id, hosts[hosts.length - 1].id, p.topology.protocolMode);
+    assert.equal(pingRes.success, true, `Ping failed on Practical ${p.number}`);
+  }
+});
 
-// 2. BFS & DFS Maze + 8-Puzzle
-const maze = [
-  [0, 0, 1, 0, 0],
-  [1, 0, 1, 0, 1],
-  [0, 0, 0, 0, 0],
-  [0, 1, 1, 1, 0],
-  [0, 0, 0, 0, 0],
-];
-const bfsMaze = solveMazeSearch(maze, [0, 0], [4, 4], 'bfs');
-const dfsMaze = solveMazeSearch(maze, [0, 0], [4, 4], 'dfs');
-assert.equal(bfsMaze.found, true);
-assert.equal(bfsMaze.path.length - 1, 8);
-assert.equal(dfsMaze.found, true);
+// 2. Verify Subnetting Practicals (#4, #9, #14, #19)
+const s4 = splitEqualSubnets('192.168.20.0', 24, 4);
+assert.equal(s4.length, 4);
+assert.equal(s4[0].cidr, 26);
+assert.equal(s4[1].network, '192.168.20.64');
 
-const p8 = solveEightPuzzle([1, 2, 3, 4, 0, 5, 7, 8, 6], 'bfs');
-assert.equal(p8.found, true);
-assert.equal(p8.steps.length - 1, 2);
+const s8 = splitEqualSubnets('192.168.50.0', 24, 8);
+assert.equal(s8.length, 8);
+assert.equal(s8[2].network, '192.168.50.64');
 
-// 3. Heuristic Path-Finding
-const astarMan = solveHeuristicPath(maze, [0, 0], [4, 4], 'manhattan', 'astar');
-const astarEuc = solveHeuristicPath(maze, [0, 0], [4, 4], 'euclidean', 'astar');
-assert.equal(astarMan.found, true);
-assert.equal(astarMan.cost, 8);
-assert.equal(astarEuc.cost, 8);
+const s2 = splitEqualSubnets('192.168.100.0', 24, 2);
+assert.equal(s2.length, 2);
+assert.equal(s2[1].network, '192.168.100.128');
 
-// 4. N-Queens Forward Checking
-const nq = solveNQueens(8, true);
-assert.equal(nq.solved, true);
-assert.equal(nq.board.length, 8);
-assert.equal(new Set(nq.board).size, 8);
+const s16 = splitEqualSubnets('192.168.5.0', 24, 16);
+assert.equal(s16.length, 16);
+assert.equal(s16[2].network, '192.168.5.32');
 
-// 5. Tic-Tac-Toe Minimax
-const tttBoard = ['X', null, null, null, 'O', null, null, null, 'X'];
-const ai = getBestMinimaxMove(tttBoard, 'O', 'X');
-assert.ok(ai.bestMove >= 0 && ai.bestMove < 9);
-assert.equal(ai.bestScore, 0);
-assert.equal(checkTicTacToeWinner(['X', 'X', 'X', null, null, null, null, null, null]).winner, 'X');
-
-// 6. Propositional Logic Truth Table & Resolution
-const logicTrue = evaluatePropositionalLogic(['A -> B', 'B -> C', 'A'], 'C');
-assert.equal(logicTrue.entails, true);
-assert.equal(logicTrue.provedByResolution, true);
-
-const logicFalse = evaluatePropositionalLogic(['A -> B', 'B'], 'A');
-assert.equal(logicFalse.entails, false);
-assert.equal(logicFalse.provedByResolution, false);
-
-// 7. Certainty Factors
-const cf = evaluateCertaintyRules([
-  { name: 'R1', cfRule: 0.8, cfEvidence: 0.75 },
-  { name: 'R2', cfRule: 0.7, cfEvidence: 0.80 },
-  { name: 'R3', cfRule: -0.4, cfEvidence: 0.50 },
+// 3. Verify VLSM Practical #24 (100, 50, 20 hosts)
+const vlsm = computeVLSM('192.168.30.0', 24, [
+  { name: 'Dept A', hosts: 100 },
+  { name: 'Dept B', hosts: 50 },
+  { name: 'Dept C', hosts: 20 },
 ]);
-assert.equal(cf.finalCF, 0.78);
+assert.equal(vlsm[0].network + '/' + vlsm[0].cidr, '192.168.30.0/25');
+assert.equal(vlsm[1].network + '/' + vlsm[1].cidr, '192.168.30.128/26');
+assert.equal(vlsm[2].network + '/' + vlsm[2].cidr, '192.168.30.192/27');
 
-// 8. Bayes' Theorem
-const bayes = computeBayes(0.01, 0.99, 0.05);
-assert.ok(Math.abs(bayes.posterior - 0.1666667) < 1e-4);
+// 4. Verify OSPF Triangle Link Failure Rerouting (#13)
+const p13 = PRACTICALS[12];
+const reroute = simulatePing(p13.topology, 'PC0', 'PC2', 'ospf', ['L_R1_R3']);
+assert.equal(reroute.success, true);
+assert.ok(reroute.route.nodePath.includes('R2'));
 
-// 9. Rule-Based Expert System
-const es = runMedicalExpertSystem(['fever', 'cough', 'loss_of_taste']);
-assert.equal(es.primaryDiagnosis.conclusion, 'COVID-19 Suspected');
+// 5. Verify RIPv2 + OSPF AD Preference (#23)
+const p23 = PRACTICALS[22];
+const rt23 = buildRoutingTable(p23.topology, 'R1', 'rip+ospf');
+assert.ok(rt23.includes('OSPF AD=110 beats RIP AD=120'));
 
-// 10. Fuzzy Logic Controller
-const fz = evaluateFuzzyController(34, 70);
-assert.ok(fz.fanSpeed > 60 && fz.fanSpeed < 85);
+// 6. Verify DHCP Release/Renew (#20) & APIPA Exhaustion (#25)
+const p25 = PRACTICALS[24];
+const dhcp = createDhcpState(p25.dhcpSpec.pools, p25.dhcpSpec.clients);
+dhcp.clients.forEach((c) => allocateDhcpForClient(dhcp, c.id));
+assert.equal(dhcp.clients[0].ip, '192.168.99.4');
+assert.equal(dhcp.clients[2].ip, '192.168.99.6');
+assert.ok(dhcp.clients[3].ip.startsWith('169.254.'));
+releaseDhcpForClient(dhcp, 'PC0');
+assert.equal(dhcp.clients[0].ip, '0.0.0.0');
 
-console.log('ALL 10 AI LAB ENGINES VERIFIED! Fuzzy(34, 70) =', fz.fanSpeed);
-
-// Verify all 10 Python code snippets execute cleanly in Python 3 and match sampleOutput
-for (const exp of EXPERIMENTS) {
-  const pyOut = execFileSync('python', ['-X', 'utf8', '-c', exp.code], { encoding: 'utf8' })
-    .replace(/\r\n/g, '\n')
-    .trim();
-  const expectedOut = exp.sampleOutput.replace(/\r\n/g, '\n').trim();
-  assert.equal(pyOut, expectedOut, `${exp.id} Python output mismatch`);
-}
-console.log('ALL 10 PYTHON SNIPPETS MATCHED DOCUMENTED SAMPLE OUTPUTS!');
-
-
+console.log('ALL 25 COMPUTER NETWORKS PRACTICALS & SIMULATOR ENGINES VERIFIED!');

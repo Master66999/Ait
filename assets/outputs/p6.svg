@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440">
+  <rect width="1120" height="440" rx="12" fill="#090d0b"/>
+  <!-- Top Header -->
+  <rect x="0" y="0" width="1120" height="48" rx="12" fill="#101714"/>
+  <rect x="0" y="36" width="1120" height="12" fill="#101714"/>
+  <line x1="0" y1="48" x2="1120" y2="48" stroke="#273a32" stroke-width="1"/>
+  <rect x="16" y="11" width="94" height="26" rx="6" fill="#059669"/>
+  <text x="63" y="28" text-anchor="middle" fill="#ecfdf5" font-size="12" font-weight="700" font-family="system-ui, sans-serif">PRACTICAL 6</text>
+  <text x="124" y="29" fill="#ecfdf5" font-size="13" font-weight="600" font-family="system-ui, sans-serif">Practical 6: Implement a Three-LAN Office Network Using One Router, Three Switches and Six ...</text>
+
+  <!-- Left: Packet Tracer Logical Workspace -->
+  <rect x="16" y="62" width="618" height="362" rx="10" fill="#0c1310" stroke="#273a32"/>
+  <text x="30" y="82" fill="#f59e0b" font-size="11" font-weight="700" font-family="system-ui, sans-serif">PACKET TRACER LOGICAL WORKSPACE (GREEN = LINK UP)</text>
+  
+        <line x1="320" y1="129" x2="131" y2="232" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="286" cy="148" r="4" fill="#22c55e"/>
+        <circle cx="165" cy="213" r="4" fill="#22c55e"/>
+        <rect x="178" y="172" width="96" height="16" rx="4" fill="#0f172a" stroke="#334155"/>
+               <text x="226" y="183" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="monospace">192.168.1.0/24</text>
+        
+      
+        <line x1="320" y1="129" x2="320" y2="232" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="320" cy="148" r="4" fill="#22c55e"/>
+        <circle cx="320" cy="213" r="4" fill="#22c55e"/>
+        <rect x="272" y="172" width="96" height="16" rx="4" fill="#0f172a" stroke="#334155"/>
+               <text x="320" y="183" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="monospace">192.168.2.0/24</text>
+        
+      
+        <line x1="320" y1="129" x2="509" y2="232" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="354" cy="148" r="4" fill="#22c55e"/>
+        <circle cx="475" cy="213" r="4" fill="#22c55e"/>
+        <rect x="367" y="172" width="96" height="16" rx="4" fill="#0f172a" stroke="#334155"/>
+               <text x="415" y="183" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="monospace">192.168.3.0/24</text>
+        
+      
+        <line x1="131" y1="232" x2="84" y2="342" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="123" cy="252" r="4" fill="#22c55e"/>
+        <circle cx="92" cy="322" r="4" fill="#22c55e"/>
+        
+        
+      
+        <line x1="131" y1="232" x2="179" y2="342" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="140" cy="252" r="4" fill="#22c55e"/>
+        <circle cx="170" cy="322" r="4" fill="#22c55e"/>
+        
+        
+      
+        <line x1="320" y1="232" x2="273" y2="342" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="312" cy="252" r="4" fill="#22c55e"/>
+        <circle cx="281" cy="322" r="4" fill="#22c55e"/>
+        
+        
+      
+        <line x1="320" y1="232" x2="367" y2="342" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="328" cy="252" r="4" fill="#22c55e"/>
+        <circle cx="359" cy="322" r="4" fill="#22c55e"/>
+        
+        
+      
+        <line x1="509" y1="232" x2="461" y2="342" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="500" cy="252" r="4" fill="#22c55e"/>
+        <circle cx="470" cy="322" r="4" fill="#22c55e"/>
+        
+        
+      
+        <line x1="509" y1="232" x2="556" y2="342" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray=""/>
+        <circle cx="517" cy="252" r="4" fill="#22c55e"/>
+        <circle cx="548" cy="322" r="4" fill="#22c55e"/>
+        
+        
+      
+  
+        <circle cx="320" cy="129" r="21" fill="#065f46" stroke="#10b981" stroke-width="2.5"/>
+                <text x="320" y="133" text-anchor="middle" fill="#ecfdf5" font-size="10.5" font-weight="700">RTR</text>
+        <text x="320" y="102" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">Office-R1</text>
+        <text x="320" y="162" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">.1 / .2 / .3</text>
+      
+        <rect x="108" y="219" width="46" height="26" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                <text x="131" y="236" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">SW</text>
+        <text x="131" y="256" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">SW-HR</text>
+        
+      
+        <rect x="297" y="219" width="46" height="26" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                <text x="320" y="236" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">SW</text>
+        <text x="320" y="256" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">SW-Sales</text>
+        
+      
+        <rect x="486" y="219" width="46" height="26" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                <text x="509" y="236" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">SW</text>
+        <text x="509" y="256" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">SW-IT</text>
+        
+      
+        <rect x="67" y="329" width="34" height="24" rx="4" fill="#0f172a" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="84" y="345" text-anchor="middle" fill="#ecfdf5" font-size="9.5" font-weight="700">PC</text>
+        <text x="84" y="366" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">PC0</text>
+        <text x="84" y="378" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">192.168.1.10</text>
+      
+        <rect x="162" y="329" width="34" height="24" rx="4" fill="#0f172a" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="179" y="345" text-anchor="middle" fill="#ecfdf5" font-size="9.5" font-weight="700">PC</text>
+        <text x="179" y="366" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">PC1</text>
+        <text x="179" y="378" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">192.168.1.11</text>
+      
+        <rect x="256" y="329" width="34" height="24" rx="4" fill="#0f172a" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="273" y="345" text-anchor="middle" fill="#ecfdf5" font-size="9.5" font-weight="700">PC</text>
+        <text x="273" y="366" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">PC2</text>
+        <text x="273" y="378" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">192.168.2.10</text>
+      
+        <rect x="350" y="329" width="34" height="24" rx="4" fill="#0f172a" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="367" y="345" text-anchor="middle" fill="#ecfdf5" font-size="9.5" font-weight="700">PC</text>
+        <text x="367" y="366" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">PC3</text>
+        <text x="367" y="378" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">192.168.2.11</text>
+      
+        <rect x="444" y="329" width="34" height="24" rx="4" fill="#0f172a" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="461" y="345" text-anchor="middle" fill="#ecfdf5" font-size="9.5" font-weight="700">PC</text>
+        <text x="461" y="366" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">PC4</text>
+        <text x="461" y="378" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">192.168.3.10</text>
+      
+        <rect x="539" y="329" width="34" height="24" rx="4" fill="#0f172a" stroke="#6ee7b7" stroke-width="2"/>
+                <text x="556" y="345" text-anchor="middle" fill="#ecfdf5" font-size="9.5" font-weight="700">PC</text>
+        <text x="556" y="366" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">PC5</text>
+        <text x="556" y="378" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">192.168.3.11</text>
+      
+
+  <!-- Right: CLI / Ping Verification Output -->
+  <rect x="648" y="62" width="456" height="362" rx="10" fill="#060908" stroke="#273a32"/>
+  <rect x="648" y="62" width="456" height="28" rx="10" fill="#18241f"/>
+  <circle cx="666" cy="76" r="5" fill="#fb7185"/>
+  <circle cx="682" cy="76" r="5" fill="#f59e0b"/>
+  <circle cx="698" cy="76" r="5" fill="#10b981"/>
+  <text x="716" y="80" fill="#94b3a6" font-size="11" font-weight="600" font-family="Consolas, monospace">Router CLI / PC Command Prompt Output</text>
+  <text x="664" y="108" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">Office-R1# show ip interface brief</text><text x="664" y="128" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">GigabitEthernet0/0   192.168.1.1   YES manual up up</text><text x="664" y="148" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">GigabitEthernet0/1   192.168.2.1   YES manual up up</text><text x="664" y="168" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">GigabitEthernet0/2   192.168.3.1   YES manual up up</text><text x="664" y="188" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace"></text><text x="664" y="208" fill="#e2e8f0" font-size="11.5" font-family="Consolas, monospace">PC0&gt; ping 192.168.3.10</text><text x="664" y="228" fill="#86efac" font-size="11.5" font-family="Consolas, monospace">Reply from 192.168.3.10: bytes=32 time=2ms TTL=127</text>
+</svg>

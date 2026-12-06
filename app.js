@@ -1,164 +1,258 @@
+// Main controller for Computer Networks Lab Studio (25 Cisco Packet Tracer Practicals)
 (function (root) {
-  const { EXPERIMENTS, mountInteractiveDemo } = root.AILab;
+const { PRACTICALS, mountLabSimulator } = root.NetLab;
 
-  const navEl = document.getElementById('exp-nav');
-  const mainEl = document.getElementById('main-content');
-  const searchEl = document.getElementById('exp-search');
-  const allBtn = document.getElementById('btn-all-view');
-  const printBtn = document.getElementById('btn-print');
+const navEl = document.getElementById('exp-nav');
+const mainEl = document.getElementById('main-content');
+const searchEl = document.getElementById('exp-search');
+const catEl = document.getElementById('exp-category');
+const allBtn = document.getElementById('btn-all-view');
+const printBtn = document.getElementById('btn-print');
 
-  let currentId = EXPERIMENTS[0].id;
-  let allView = false;
+let currentId = PRACTICALS[0].id;
+let allView = false;
 
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
-  function renderSidebar(filterText = '') {
-    const q = filterText.trim().toLowerCase();
-    const filtered = EXPERIMENTS.filter(
-      (e) =>
-        e.shortTitle.toLowerCase().includes(q) ||
-        e.title.toLowerCase().includes(q) ||
-        e.objective.toLowerCase().includes(q)
-    );
+function renderSidebar() {
+  const q = (searchEl.value || '').trim().toLowerCase();
+  const cat = catEl.value || 'ALL';
 
-    navEl.innerHTML = filtered
-      .map(
-        (exp) => `
-      <button class="nav-item ${!allView && exp.id === currentId ? 'active' : ''}" data-id="${exp.id}">
-        <span class="nav-num">${exp.number}</span>
-        <span>${exp.shortTitle}</span>
+  const filtered = PRACTICALS.filter((p) => {
+    const matchCat = cat === 'ALL' || p.category === cat;
+    const matchQ =
+      !q ||
+      String(p.number) === q ||
+      p.shortTitle.toLowerCase().includes(q) ||
+      p.title.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  navEl.innerHTML = filtered
+    .map(
+      (p) => `
+      <button class="nav-item ${!allView && p.id === currentId ? 'active' : ''}" data-id="${p.id}">
+        <span class="nav-num">${p.number}</span>
+        <span>${p.shortTitle}</span>
       </button>
     `
-      )
-      .join('');
+    )
+    .join('');
 
-    navEl.querySelectorAll('.nav-item').forEach((btn) => {
-      btn.onclick = () => {
-        allView = false;
-        currentId = btn.dataset.id;
-        renderSidebar(searchEl.value);
-        renderMain();
-      };
-    });
-  }
+  navEl.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.onclick = () => {
+      allView = false;
+      allBtn.textContent = 'All 25 Lab Reports';
+      currentId = btn.dataset.id;
+      renderSidebar();
+      renderMain();
+    };
+  });
+}
 
-  function renderExperimentMarkup(exp, includeSimulator = true) {
-    return `
-    <article class="report-article" id="report-${exp.id}">
+function renderAddressingTable(rows) {
+  return `
+    <div class="table-scroll">
+      <table class="tt-table">
+        <thead>
+          <tr><th>Device</th><th>Interface</th><th>IPv4 Address</th><th>Subnet Mask</th><th>Default Gateway</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderPracticalMarkup(p, includeSimulator = true) {
+  return `
+    <article class="report-article" id="report-${p.id}">
       <header class="exp-header">
         <div>
-          <div class="exp-kicker">AI Lab Experiment ${exp.number} of ${EXPERIMENTS.length}</div>
-          <h2>${exp.title}</h2>
+          <div class="exp-kicker">Computer Networks Lab • Practical ${p.number} of ${PRACTICALS.length} • ${escapeHtml(p.category)}</div>
+          <h2>${escapeHtml(p.title)}</h2>
         </div>
       </header>
 
       <section class="card">
-        <h3>Objective</h3>
-        <div class="objective-body">${exp.objective}</div>
+        <h3>Objectives</h3>
+        <div class="objective-body">${p.objectives}</div>
+      </section>
+
+      <section class="card">
+        <h3>Apparatus &amp; Software Required</h3>
+        <p>${escapeHtml(p.apparatus)}</p>
       </section>
 
       <section class="card">
         <h3>Theory</h3>
-        <div class="theory-body">${exp.theory}</div>
+        <div class="theory-body">${p.theory}</div>
       </section>
 
-      ${includeSimulator
-        ? `<section class="card sim-card">
-              <h3>Interactive Live Simulator</h3>
-              <div id="sim-mount-${exp.id}"></div>
+      ${
+        p.procedure
+          ? `<section class="card">
+              <h3>Step-by-Step Packet Tracer Procedure</h3>
+              <div class="theory-body">${p.procedure}</div>
             </section>`
-        : ''
+          : ''
+      }
+
+      <section class="card">
+        <h3>IP Addressing Table</h3>
+        ${renderAddressingTable(p.addressingTable)}
+      </section>
+
+      ${
+        includeSimulator
+          ? `<section class="card sim-card">
+              <h3>Interactive Network Simulator (Topology, Ping, Routing &amp; CLI)</h3>
+              <div id="sim-mount-${p.id}"></div>
+            </section>`
+          : ''
       }
 
       <section class="card">
         <div class="card-title-row">
-          <h3>Code (Python 3)</h3>
-          <button class="btn copy-btn" data-copy-id="${exp.id}">Copy Code</button>
+          <h3>Cisco IOS Configuration Commands</h3>
+          <button class="btn copy-btn" data-copy-id="${p.id}">Copy CLI</button>
         </div>
-        <pre><code>${escapeHtml(exp.code)}</code></pre>
+        <pre><code>${escapeHtml(p.iosConfig)}</code></pre>
       </section>
 
       <section class="card">
-        <h3>Output</h3>
-        <pre><code>${escapeHtml(exp.sampleOutput)}</code></pre>
+        <h3>Verification &amp; CLI Output</h3>
+        <pre><code>${escapeHtml(p.verificationOutput)}</code></pre>
+      </section>
+
+      <section class="card">
+        <div class="card-title-row">
+          <h3>Expected Output Preview (Packet Tracer Snapshot)</h3>
+          <div class="img-actions">
+            <a class="btn" href="${p.outputImage}" target="_blank" rel="noopener">Open Image</a>
+            <button class="btn copy-img-btn" data-img-path="${p.outputImage}">Copy Image Link</button>
+            <button class="btn primary dl-png-btn" data-img-path="${p.outputImage}" data-img-name="practical-${p.number}-output.png">Download PNG</button>
+          </div>
+        </div>
+        <div class="output-img-wrap">
+          <img src="${p.outputImage}" alt="Practical ${p.number} Packet Tracer Output Preview" class="output-preview-img" loading="lazy">
+        </div>
+        <div class="img-link-bar">
+          <span>Online Image Link:</span>
+          <a href="https://raw.githubusercontent.com/Master66999/Ait/main/${p.outputImage}" target="_blank" rel="noopener">https://raw.githubusercontent.com/Master66999/Ait/main/${p.outputImage}</a>
+        </div>
       </section>
 
       <section class="card">
         <h3>Conclusion</h3>
-        <p>${exp.conclusion}</p>
+        <p>${escapeHtml(p.conclusion)}</p>
       </section>
     </article>
   `;
-  }
+}
 
-  function attachCopyHandlers() {
-    mainEl.querySelectorAll('.copy-btn').forEach((btn) => {
-      btn.onclick = async () => {
-        const exp = EXPERIMENTS.find((e) => e.id === btn.dataset.copyId);
-        if (!exp) return;
-        try {
-          await navigator.clipboard.writeText(exp.code);
-          btn.textContent = 'Copied!';
-          setTimeout(() => (btn.textContent = 'Copy Code'), 1400);
-        } catch {
-          btn.textContent = 'Copy failed';
-        }
+function attachCopyHandlers() {
+  mainEl.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.onclick = async () => {
+      const p = PRACTICALS.find((item) => item.id === btn.dataset.copyId);
+      if (!p) return;
+      try {
+        await navigator.clipboard.writeText(p.iosConfig);
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = 'Copy CLI'), 1400);
+      } catch {
+        btn.textContent = 'Copy failed';
+      }
+    };
+  });
+
+  mainEl.querySelectorAll('.copy-img-btn').forEach((btn) => {
+    btn.onclick = async () => {
+      const fullUrl = new URL(btn.dataset.imgPath, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        btn.textContent = 'Link Copied!';
+        setTimeout(() => (btn.textContent = 'Copy Image Link'), 1400);
+      } catch {
+        btn.textContent = 'Copy failed';
+      }
+    };
+  });
+
+  mainEl.querySelectorAll('.dl-png-btn').forEach((btn) => {
+    btn.onclick = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth || 1120;
+        canvas.height = img.naturalHeight || 440;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = btn.dataset.imgName;
+        a.click();
       };
-    });
+      img.src = btn.dataset.imgPath;
+    };
+  });
+}
+
+function renderMain() {
+  if (allView) {
+    mainEl.innerHTML =
+      `<div class="exp-header"><div><div class="exp-kicker">Complete Lab Manual</div><h2>All 25 Computer Networks &amp; Cisco Packet Tracer Practicals</h2></div></div>` +
+      PRACTICALS.map((p, idx) => renderPracticalMarkup(p, false) + (idx < PRACTICALS.length - 1 ? '<div class="report-divider"></div>' : '')).join('');
+    attachCopyHandlers();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
   }
 
-  function renderMain() {
-    if (allView) {
-      mainEl.innerHTML =
-        `<div class="exp-header"><div><div class="exp-kicker">Complete Lab Manual</div><h2>All 10 Artificial Intelligence Lab Experiments</h2></div></div>` +
-        EXPERIMENTS.map((exp, idx) => renderExperimentMarkup(exp, false) + (idx < EXPERIMENTS.length - 1 ? '<div class="report-divider"></div>' : '')).join('');
-      attachCopyHandlers();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+  const idx = PRACTICALS.findIndex((p) => p.id === currentId);
+  const p = PRACTICALS[idx] || PRACTICALS[0];
+  const prev = PRACTICALS[idx - 1];
+  const next = PRACTICALS[idx + 1];
 
-    const idx = EXPERIMENTS.findIndex((e) => e.id === currentId);
-    const exp = EXPERIMENTS[idx] || EXPERIMENTS[0];
-    const prev = EXPERIMENTS[idx - 1];
-    const next = EXPERIMENTS[idx + 1];
-
-    mainEl.innerHTML =
-      renderExperimentMarkup(exp, true) +
-      `<div class="nav-pager">
-      ${prev ? `<button class="btn" id="pager-prev">← Exp ${prev.number}: ${prev.shortTitle}</button>` : '<span></span>'}
-      ${next ? `<button class="btn primary" id="pager-next">Exp ${next.number}: ${next.shortTitle} →</button>` : '<span></span>'}
+  mainEl.innerHTML =
+    renderPracticalMarkup(p, true) +
+    `<div class="nav-pager">
+      ${prev ? `<button class="btn" id="pager-prev">← Practical ${prev.number}: ${prev.shortTitle}</button>` : '<span></span>'}
+      ${next ? `<button class="btn primary" id="pager-next">Practical ${next.number}: ${next.shortTitle} →</button>` : '<span></span>'}
     </div>`;
 
-    try {
-      mountInteractiveDemo(exp.id, document.getElementById(`sim-mount-${exp.id}`));
-    } catch (err) {
-      const mountEl = document.getElementById(`sim-mount-${exp.id}`);
-      if (mountEl) mountEl.innerHTML = `<div class="badge warn">Simulator error: ${escapeHtml(String(err.message || err))}</div>`;
-    }
-    attachCopyHandlers();
-
-    const prevBtn = document.getElementById('pager-prev');
-    const nextBtn = document.getElementById('pager-next');
-    if (prevBtn) prevBtn.onclick = () => { currentId = prev.id; renderSidebar(searchEl.value); renderMain(); };
-    if (nextBtn) nextBtn.onclick = () => { currentId = next.id; renderSidebar(searchEl.value); renderMain(); };
-    window.scrollTo({ top: 0 });
+  try {
+    mountLabSimulator(p, document.getElementById(`sim-mount-${p.id}`));
+  } catch (err) {
+    const mountEl = document.getElementById(`sim-mount-${p.id}`);
+    if (mountEl) mountEl.innerHTML = `<div class="badge warn">Simulator error: ${escapeHtml(String(err.message || err))}</div>`;
   }
 
-  searchEl.oninput = () => renderSidebar(searchEl.value);
-  allBtn.onclick = () => {
-    allView = !allView;
-    allBtn.textContent = allView ? 'Back to Interactive Mode' : 'All 10 Lab Reports';
-    renderSidebar(searchEl.value);
-    renderMain();
-  };
-  printBtn.onclick = () => window.print();
+  attachCopyHandlers();
 
+  const prevBtn = document.getElementById('pager-prev');
+  const nextBtn = document.getElementById('pager-next');
+  if (prevBtn) prevBtn.onclick = () => { currentId = prev.id; renderSidebar(); renderMain(); };
+  if (nextBtn) nextBtn.onclick = () => { currentId = next.id; renderSidebar(); renderMain(); };
+  window.scrollTo({ top: 0 });
+}
+
+searchEl.oninput = renderSidebar;
+catEl.onchange = renderSidebar;
+allBtn.onclick = () => {
+  allView = !allView;
+  allBtn.textContent = allView ? 'Back to Interactive Mode' : 'All 25 Lab Reports';
   renderSidebar();
   renderMain();
-})(globalThis);
+};
+printBtn.onclick = () => window.print();
 
+renderSidebar();
+renderMain();
+})(globalThis);
